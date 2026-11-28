@@ -88,11 +88,15 @@ You need [Claude Code](https://code.claude.com/docs) installed. Deventry finds `
 - **Windows:** the MSIX from the [Downloads page](https://deventry.app/downloads/).
 - **macOS:** the `.dmg` from the [Downloads page](https://deventry.app/downloads/).
 - **Linux:** build it from source, as below. [Installing on Linux](https://deventry.app/getting-started/installing-on-linux/) goes step by step, from installing .NET to a launcher in your app menu.
-- **From source** (Windows, macOS or Linux), with the .NET SDK that `global.json` names:
+- **From source** (Windows, macOS or Linux), with the .NET SDK that `global.json` names: run the script for your system, at the checkout's root. It builds Deventry in Release, again only where something has changed, and starts it. Anything after its name goes to Deventry, such as `--folder <path>` to open a tab there.
 
   ```sh
-  dotnet run --project src/Deventry.App
+  run-windows.bat     # Windows, or double-click it
+  ./run-macos.sh      # macOS
+  ./run-linux.sh      # Linux
   ```
+
+  `dotnet run --project src/Deventry.App` builds and starts it in Debug instead. [Running from source](https://deventry.app/getting-started/running-from-source/) has the details.
 
 ### Try it without an account
 

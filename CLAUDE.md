@@ -151,6 +151,7 @@ dotnet test Deventry.slnx --filter "Category!=Live"                  # everythin
 dotnet test Deventry.slnx --filter "Category!=RealCli&Category!=Live" # no Claude Code needed
 dotnet test Deventry.slnx --filter "Category!=Live" --collect "Code Coverage;Format=cobertura" --results-directory TestResults  # coverage, locally only (not in CI)
 dotnet run --project src/Deventry.App -- --folder <path>             # uses your real account: messages cost usage
+./run-linux.sh --folder <path>   # or run-windows.bat, run-macos.sh: builds Release where anything changed, starts it; your real account too
 ```
 
 Each project has a `packages.lock.json`, and CI restores in locked mode: after changing a package, restore and commit the lock files with it.
