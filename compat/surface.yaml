@@ -14,7 +14,7 @@
 
 versions:
   minimum: 2.1.284     # ClaudeLocator.MinimumVersion, and docs/_config.yml for the user guide
-  lastTested: 2.1.318  # ClaudeLocator.LastTestedVersion and docs/_config.yml; bump when a compatibility report is handled
+  lastTested: 2.1.332  # ClaudeLocator.LastTestedVersion and docs/_config.yml; bump when a compatibility report is handled
 
 items:
   # --- Launch flags ------------------------------------------------------------------------------------
@@ -981,6 +981,14 @@ items:
     docs: https://code.claude.com/docs/en/agent-sdk/typescript
     test: ClaudeSessionTests, PermissionModeTests, RealCliTests
     fallback: See control_request. A resumed tab uses it to switch to auto mode after it starts (DESIGN.md §7, "Starting mode"); if it fails, the tab stays in Manual.
+  # set_permission_mode's answer: { mode }, the mode now in effect (2.1.332), named by its type so the check matches it
+  - id: "SDKControlSetPermissionModeResponse"
+    kind: field
+    status: documented
+    usedIn: src/Deventry.Core/Sessions/ClaudeSession.cs, src/Deventry.App/ViewModels/TabViewModel.cs
+    docs: https://code.claude.com/docs/en/agent-sdk/typescript
+    test: ClaudeSessionTests, PermissionModeTests
+    fallback: An answer without mode, as older versions give, takes the mode asked for, and a status message's permissionMode corrects it if Claude Code chose another.
   - id: "get_context_usage"
     kind: control
     status: documented

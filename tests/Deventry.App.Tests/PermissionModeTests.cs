@@ -88,6 +88,20 @@ public class PermissionModeTests
     }
 
     [Fact]
+    public async Task The_tab_shows_the_mode_Claude_Code_switched_to_when_it_isnt_the_one_chosen()
+    {
+        await using var h = new TabTestHarness(s => s.NewTabs.DefaultPermissionMode = "default");
+        // 2.1.332's answer names the mode now in effect.
+        h.Transport.Answers["set_permission_mode"] = _ => new JsonObject { ["mode"] = "default" };
+        var tab = await h.OpenTabAsync();
+
+        await InlineDispatcher.RunAsync(() => tab.ChooseModeCommand.ExecuteAsync(tab.PermissionModeChoices.Single(c => c.Value == "acceptEdits")));
+
+        Assert.Equal(["acceptEdits"], ModeRequests(h));
+        Assert.Equal("Manual", tab.PermissionModeName);
+    }
+
+    [Fact]
     public async Task Auto_isnt_offered_for_a_model_without_it()
     {
         // Haiku: Claude Code's initialize reply leaves supportsAutoMode out.

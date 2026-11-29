@@ -34,6 +34,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **A prompt comes under the tab that says it needs you.** Pick a tab from your Telegram or Discord bot's `/tabs`, or send a message to a tab that's waiting on a prompt, and the prompt comes again under the tab's card or status, with its buttons; its message further up loses them and says *Asked again below.* While you're following a tab's status, its prompts always come to that chat, without a sound if they wouldn't have come otherwise. Before, the status could say *Needs you* with the question far up the chat, or not sent at all. See [What the bot sends](https://deventry.app/away/remote-clients/#what-the-bot-sends).
 - **Prompts held back while messages were quiet come when it ends.** Once `/quiet` or the header's **Quiet for an hour** ends, on its own or when you turn it off, your bots send the prompts still waiting that it held back. Other messages it held back still aren't sent later. See [When messages come](https://deventry.app/away/remote-clients/#when-messages-come).
 - **A closed to-do list stays closed.** When Claude adds tasks to the to-do list pinned at the top of the conversation, or starts a new list after finishing one, a list you'd closed stays closed, its line counting the tasks; it opens by itself only for a tab's first list. It used to open again for each new list.
+- Tested with Claude Code 2.1.332.
 
 ### Fixed
 

@@ -246,11 +246,17 @@ public sealed class ClaudeSession : IAgentSession, IWritesSessionTitles, IRewind
             new JsonObject { ["subtype"] = "update_settings", ["source"] = "localSettings", ["settings"] = new JsonObject { ["outputStyle"] = style } },
             cancellationToken: cancellationToken);
 
-    public async Task SetPermissionModeAsync(string mode, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Switches the permission mode, and returns the mode now in effect: the answer names it (2.1.332 does), and it can
+    /// differ from the one asked for. An answer that names none, as older versions' don't, takes the one asked for.
+    /// </summary>
+    public async Task<string> SetPermissionModeAsync(string mode, CancellationToken cancellationToken = default)
     {
-        await SendControlRequestAsync(new JsonObject { ["subtype"] = "set_permission_mode", ["mode"] = mode }, cancellationToken: cancellationToken)
+        var response = await SendControlRequestAsync(new JsonObject { ["subtype"] = "set_permission_mode", ["mode"] = mode }, cancellationToken: cancellationToken)
             .ConfigureAwait(false);
-        PermissionMode = mode;
+        var inEffect = response.GetString("mode") is { Length: > 0 } named ? named : mode;
+        PermissionMode = inEffect;
+        return inEffect;
     }
 
     /// <summary>
