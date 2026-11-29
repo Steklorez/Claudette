@@ -54,7 +54,7 @@ public sealed partial class RemoteClientPage : SettingsPage, IDisposable
         Section(ThinkingSectionKey, "Thinking",
         [
             Setting(ThinkingKey, ThinkingTitle, s => s.RemoteClients.SendsThinking(kind), (s, v) => s.RemoteClients.SetSendThinking(kind, v),
-                "Each block of Claude's thinking in a turn follows as it's done, without a sound, in the chats the turn's message goes to: what Claude worked out on the way, which can quote your code and the files it read. One longer than a message comes as a Markdown file. Not its subagents' thinking, and none while All clients → What they say is Just what happened.",
+                "Each block of Claude's thinking goes as soon as Claude finishes it, while the turn is still working, without a sound: what Claude worked out on the way, which can quote your code and the files it read. Not the pieces as they stream in, nor its subagents' thinking. It goes whenever a finished turn's message would, and never while All clients → What they say is Just what happened. One longer than a message comes as a Markdown file.",
                 keywords: ["thinking", "thought", "thoughts", "reasoning", "think"]),
         ]);
         Section(ImagesSectionKey, "Images",

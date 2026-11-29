@@ -118,9 +118,9 @@ Buttons belong to the Deventry that sent them. After Deventry restarts, an old b
 
 A bot can send you Claude's thinking while a turn works, so you can follow how Claude is going about it, and stop it or send it a message if it's going the wrong way, without going back to the desk. It's off for each bot until you turn it on: Settings → Remote clients → **Telegram** or **Discord** → **Thinking** → **Send Claude's thinking**.
 
-- **What comes.** Each block of thinking once Claude has finished it, with the tab's name and how long Claude thought, *Thought for 12s*, as its row in the conversation says, then the thinking itself. Thinking too long for a message (4,096 characters in Telegram, 2,000 in Discord) comes as a Markdown file. Reply to it to send the tab a message, as with any of its messages.
+- **What comes.** Each block of thinking as soon as Claude has finished it, not the pieces as they stream in, with the tab's name and how long Claude thought, *Thought for 12s*, as its row in the conversation says, then the thinking itself. Thinking too long for a message (4,096 characters in Telegram, 2,000 in Discord) comes as a Markdown file. Reply to it to send the tab a message, as with any of its messages.
 - **Which.** The tab's own thinking, not its subagents', which would bury it when Claude fans out to several. A model that keeps its thinking to itself sends nothing to show, so nothing comes. A Codex tab's reasoning comes too.
-- **When.** Where and when the turn's message would go ([When messages come](#when-messages-come)), and always without a sound of its own: the turn's end makes the sound. Never while **What they say** is **Just what happened**, nor for a tab you keep from remote clients.
+- **When.** While the turn is still working: nothing waits for the turn to end. Whether it comes follows the same rules as a finished turn's message ([When messages come](#when-messages-come)), and it always comes without a sound of its own, since the turn's end makes the sound. Never while **What they say** is **Just what happened**, nor for a tab you keep from remote clients.
 
 Claude's thinking can quote your code and the files it read, and the service sees it as it sees Claude's replies ([Privacy](#privacy)).
 
