@@ -20,6 +20,11 @@
 "Paired today at 12:00"
 [button] Unpair Matt (@reapazor): Unpair…
 [button] Pair an account…
+"Thinking"
+[button] Reset to defaults
+"Send Claude's thinking"
+"Each block of Claude's thinking in a turn follows as it's done, without a sound, in the chats the turn's message goes to: what Claude worked out on the way, which can quote your code and the files it read. One longer than a message comes as a Markdown file. Not its subagents' thinking, and none while All clients → What they say is Just what happened."
+[toggle] Send Claude's thinking
 "Images"
 [button] Reset to defaults
 "Send the images Claude makes"

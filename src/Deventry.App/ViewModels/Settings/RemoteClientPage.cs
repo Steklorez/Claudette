@@ -51,6 +51,12 @@ public sealed partial class RemoteClientPage : SettingsPage, IDisposable
             Info($"state.remoteClients.{kind}.paired", "Paired with", "Only these accounts are answered; anyone else gets no answer at all.",
                 keywords: ["pair", "phone", "qr", "unpair", "account"]),
         ]);
+        Section(ThinkingSectionKey, "Thinking",
+        [
+            Setting(ThinkingKey, ThinkingTitle, s => s.RemoteClients.SendsThinking(kind), (s, v) => s.RemoteClients.SetSendThinking(kind, v),
+                "Each block of Claude's thinking in a turn follows as it's done, without a sound, in the chats the turn's message goes to: what Claude worked out on the way, which can quote your code and the files it read. One longer than a message comes as a Markdown file. Not its subagents' thinking, and none while All clients → What they say is Just what happened.",
+                keywords: ["thinking", "thought", "thoughts", "reasoning", "think"]),
+        ]);
         Section(ImagesSectionKey, "Images",
         [
             Setting(ImagesKey, ImagesTitle, s => s.RemoteClients.SendsImages(kind), (s, v) => s.RemoteClients.SetSendImages(kind, v),
@@ -151,6 +157,22 @@ public sealed partial class RemoteClientPage : SettingsPage, IDisposable
     }
 
     public string SwitchTitle => Type.SwitchTitle;
+
+    // ---- Thinking (DESIGN.md §18, "Remote clients", "Thinking") ------------------------------------------------------
+
+    /// <summary>The thinking section's key, and its switch's in <c>settings.json</c>: <c>remoteClients.clients.telegram.sendThinking</c>.</summary>
+    public string ThinkingSectionKey => $"{Kind}Thinking";
+
+    public string ThinkingKey => $"remoteClients.clients.{Kind}.sendThinking";
+
+    public string ThinkingTitle => "Send Claude's thinking";
+
+    /// <summary><b>Send Claude's thinking</b>, off by default.</summary>
+    public bool SendsThinking
+    {
+        get => Settings.RemoteClients.SendsThinking(Kind);
+        set => Set(value, v => Settings.RemoteClients.SetSendThinking(Kind, v));
+    }
 
     // ---- Images (DESIGN.md §18, "Remote clients", "Images") ----------------------------------------------------------
 

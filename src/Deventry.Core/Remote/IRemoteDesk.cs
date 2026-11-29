@@ -62,6 +62,13 @@ public interface IRemoteDesk
     bool SendsReadImages(string kind);
 
     /// <summary>
+    /// The client of <paramref name="kind"/> sends each block of the agent's thinking as it's done, silently, as its page
+    /// in Settings says (<b>Send Claude's thinking</b>, off by default); never while <see cref="Detail"/> is just what
+    /// happened.
+    /// </summary>
+    bool SendsThinking(string kind);
+
+    /// <summary>
     /// The client of <paramref name="kind"/> holds an image or file sent with no words for the next message, as its page
     /// in Settings says (<b>Hold an image or file sent on its own</b>, on by default).
     /// </summary>

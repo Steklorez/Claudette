@@ -377,6 +377,7 @@ None of this group syncs, and a tab can't change it for itself. A client's secre
 | Setting | Section | Default | Explained in |
 |---|---|---|---|
 | **Use a Telegram bot** | The bot | Off | [Remote clients](../away/remote-clients.md#setting-up-a-telegram-bot) |
+| **Send Claude's thinking** | Thinking | Off | [Remote clients](../away/remote-clients.md#claudes-thinking) |
 | **Send the images Claude makes** | Images | Off | [Remote clients](../away/remote-clients.md#images-claude-makes) |
 | **Send the images Claude reads** | Images | Off | [Remote clients](../away/remote-clients.md#images-claude-makes) |
 | **Hold an image or file sent on its own** | Images and files from you | On | [Remote clients](../away/remote-clients.md#sending-images-and-files) |
@@ -386,6 +387,7 @@ None of this group syncs, and a tab can't change it for itself. A client's secre
 | Setting | Section | Default | Explained in |
 |---|---|---|---|
 | **Use a Discord bot** | The bot | Off | [Remote clients](../away/remote-clients.md#setting-up-a-discord-bot) |
+| **Send Claude's thinking** | Thinking | Off | [Remote clients](../away/remote-clients.md#claudes-thinking) |
 | **Send the images Claude makes** | Images | Off | [Remote clients](../away/remote-clients.md#images-claude-makes) |
 | **Send the images Claude reads** | Images | Off | [Remote clients](../away/remote-clients.md#images-claude-makes) |
 | **Hold an image or file sent on its own** | Images and files from you | On | [Remote clients](../away/remote-clients.md#sending-images-and-files) |

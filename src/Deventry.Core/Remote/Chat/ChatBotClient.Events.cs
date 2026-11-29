@@ -77,6 +77,9 @@ public abstract partial class ChatBotClient
             case RemotePromptClosed closed:
                 await OnPromptClosedAsync(closed, cancellationToken).ConfigureAwait(false);
                 break;
+            case RemoteThinking thinking:
+                await OnThinkingAsync(thinking, cancellationToken).ConfigureAwait(false);
+                break;
             case RemoteTurnFinished turn:
                 await OnTurnFinishedAsync(turn, cancellationToken).ConfigureAwait(false);
                 break;
@@ -223,6 +226,37 @@ public abstract partial class ChatBotClient
     }
 
     // ---- Turns and errors -------------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// A block of the agent's thinking, as it's done, where the turn's message would go now, and always silently: the
+    /// turn's end makes the sound (DESIGN.md §18, "Remote clients", "Thinking"). One longer than a message is a Markdown
+    /// file, as a long reply is.
+    /// </summary>
+    private async Task OnThinkingAsync(RemoteThinking thinking, CancellationToken cancellationToken)
+    {
+        if (!Desk.SendsThinking(Kind) || Effective(thinking.Notice, thinking.Tab.Id) == RemoteNotice.None)
+        {
+            return;
+        }
+        var heading = $"{Header(thinking.Tab)}\n{Format.Italic(RemoteMessages.Thought(thinking.Took))}";
+        var text = $"{heading}\n\n{Format.FromMarkdown(thinking.Text)}";
+        if (Format.FitsMessage(text))
+        {
+            await BroadcastAsync(text, silent: true, tabId: thinking.Tab.Id, cancellationToken: cancellationToken).ConfigureAwait(false);
+            return;
+        }
+        foreach (var chat in await PairedChatsAsync(cancellationToken).ConfigureAwait(false))
+        {
+            try
+            {
+                await SendFileAsync(chat, $"{FileName(thinking.Tab.Name)} thinking.md", thinking.Text, heading, thinking.Tab.Id, cancellationToken).ConfigureAwait(false);
+            }
+            catch (ChatApiException ex)
+            {
+                _logger.LogWarning("{Client}: couldn't send thinking: {Error}", Name, ex.Message);
+            }
+        }
+    }
 
     private async Task OnTurnFinishedAsync(RemoteTurnFinished turn, CancellationToken cancellationToken)
     {

@@ -15,7 +15,7 @@ Each way in is a *remote client*: a Telegram bot, or a Discord bot on your own D
 
 Settings has a group for them, **Remote clients**, at the end of its sidebar: **All clients** for what they all share, then a page for each: **Telegram** and **Discord**.
 
-{% include shot.html name="guide/away/remote-clients" alt="Settings on Remote clients → Telegram, before a bot is set up: The bot, with Use a Telegram bot off and a note in yellow that Telegram can read bot chats; Bot, with No bot yet and Set token…; Paired with, with No account is paired yet and Pair an account… disabled; and below, Images, with Send the images Claude makes and the start of its note in yellow that the images go to a service Deventry doesn't control. The sidebar's last group, Remote clients, has All clients, then Telegram and Discord, each marked Off." %}
+{% include shot.html name="guide/away/remote-clients" alt="Settings on Remote clients → Telegram, before a bot is set up: The bot, with Use a Telegram bot off and a note in yellow that Telegram can read bot chats; Bot, with No bot yet and Set token…; Paired with, with No account is paired yet and Pair an account… disabled; and below, Thinking, with Send Claude's thinking off and what it sends. The sidebar's last group, Remote clients, has All clients, then Telegram and Discord, each marked Off." %}
 
 ## Not the Claude app
 
@@ -49,7 +49,7 @@ You make the bot in Discord's Developer Portal, once, as an app that goes on you
 
 Deventry keeps the token only in your computer's credential store, as it does Telegram's. Under **Bot**, Settings shows the bot's name and whether it's **Connected**. Discord itself shows the bot offline even then: it shows someone's status only to people who share a server with them, and the bot is in none.
 
-{% include shot.html name="guide/away/remote-clients-discord" alt="Settings on Remote clients → Discord, before a bot is set up: The bot, with Use a Discord bot off and a note in yellow that Discord can read direct messages; Bot, with No bot yet, how to make one in the Developer Portal, and Set token…; Paired with, with Pair an account… disabled; and below, Images, with Send the images Claude makes and the start of its note in yellow." %}
+{% include shot.html name="guide/away/remote-clients-discord" alt="Settings on Remote clients → Discord, before a bot is set up: The bot, with Use a Discord bot off and a note in yellow that Discord can read direct messages; Bot, with No bot yet, how to make one in the Developer Portal, and Set token…; Paired with, with Pair an account… disabled; and below, Thinking, with Send Claude's thinking off and what it sends." %}
 
 ### What the app needs
 
@@ -97,6 +97,7 @@ If you've already written to the bot in its direct messages, send `/pair` there 
 Each message starts with the tab's name and its project.
 
 - **A prompt.** *Allow this command?* with the command, *Allow editing Player.cs?*, Claude's question, or *Claude has a plan for you to review.* with the plan as a Markdown file; and the card's own answers as buttons: **Allow**, **Deny** and **Deny with a message…**; a question's options and **Answer in my own words**; a plan's **Approve, auto mode**, **Approve, accept edits**, **Approve, ask before edits** and **Keep planning…**. A button that takes words asks for them, and your next message is the answer; one where the words are optional also offers **Without a message**. A question with several parts comes a part at a time.
+- **Thinking**, if you turn it on: each block of Claude's thinking as it's done, without a sound ([Claude's thinking](#claudes-thinking)).
 - **A finished turn.** How long it took, where Claude's task list stands, the start of the reply, and the files it changed with their lines added and removed, with **Whole reply** and **Changed files**. A reply too long for a message comes as a Markdown file.
 - **Images**, if you turn them on: those the turn made, under its message ([Images Claude makes](#images-claude-makes)).
 - **An error.** Why the tab stopped, *Claude Code stopped unexpectedly (exit code 3).*, with **Start it again**. If Claude Code needs you to sign in, the message says to do that at the desk.
@@ -110,6 +111,18 @@ A prompt comes under whatever says its tab needs you. Pick a tab from `/tabs`, o
 Some cards can only be answered at the desk: an MCP server's form, whether to trust a folder, signing in and continuing under another account. Their messages say *Answer this at the desk.*
 
 Buttons belong to the Deventry that sent them. After Deventry restarts, an old button says so and loses its buttons; `/tabs` gives you new ones.
+
+## Claude's thinking
+
+{% include unreleased.html %}
+
+A bot can send you Claude's thinking while a turn works, so you can follow how Claude is going about it, and stop it or send it a message if it's going the wrong way, without going back to the desk. It's off for each bot until you turn it on: Settings → Remote clients → **Telegram** or **Discord** → **Thinking** → **Send Claude's thinking**.
+
+- **What comes.** Each block of thinking once Claude has finished it, with the tab's name and how long Claude thought, *Thought for 12s*, as its row in the conversation says, then the thinking itself. Thinking too long for a message (4,096 characters in Telegram, 2,000 in Discord) comes as a Markdown file. Reply to it to send the tab a message, as with any of its messages.
+- **Which.** The tab's own thinking, not its subagents', which would bury it when Claude fans out to several. A model that keeps its thinking to itself sends nothing to show, so nothing comes. A Codex tab's reasoning comes too.
+- **When.** Where and when the turn's message would go ([When messages come](#when-messages-come)), and always without a sound of its own: the turn's end makes the sound. Never while **What they say** is **Just what happened**, nor for a tab you keep from remote clients.
+
+Claude's thinking can quote your code and the files it read, and the service sees it as it sees Claude's replies ([Privacy](#privacy)).
 
 ## Images Claude makes
 
@@ -218,7 +231,7 @@ Some things are only at the desk, whatever you choose: saving an **Always allow*
 
 For a tab whose work shouldn't leave your computer, such as a client's project or a session with secrets in it, right-click it and check **Keep from remote clients**, in the menu's **Other devices** section. Your bots then hear nothing of it and can't reach it, as if it weren't open:
 
-- None of its prompts, finished turns, errors or images are sent.
+- None of its prompts, thinking, finished turns, errors or images are sent.
 - It isn't in `/tabs`, `/to` or `/stop`.
 - Anything you ask of it from your phone, such as replying to one of its old messages, is refused: *That tab is kept from remote clients: use it at the desk.*
 
@@ -230,7 +243,7 @@ The tab keeps the choice after Deventry restarts, and a copy of the tab has it t
 
 Telegram can read bot chats, and Discord its direct messages: neither is end-to-end encrypted. So the service sees what the bot sends you: your tabs' and projects' names, Claude's replies, and the commands and files Claude asks about. It sees what you send the bot too, the images and files included. Settings says so beside each switch.
 
-Images go only if you turn on a bot's **Send the images Claude makes** or **Send the images Claude reads** ([Images Claude makes](#images-claude-makes)), and the service sees them too. A tab you keep from remote clients sends nothing at all ([Keeping a tab from them](#keeping-a-tab-from-them)).
+Claude's thinking goes only if you turn on a bot's **Send Claude's thinking** ([Claude's thinking](#claudes-thinking)), and images only if you turn on its **Send the images Claude makes** or **Send the images Claude reads** ([Images Claude makes](#images-claude-makes)), and the service sees them too. A tab you keep from remote clients sends nothing at all ([Keeping a tab from them](#keeping-a-tab-from-them)).
 
 To send less, set All clients → **What they say** to **Just what happened**: messages then say only the tab's name and what happened (*Grappling hook needs you.*), with no reply, command, path or file name. A prompt's message has **Show**, which sends that prompt's details and buttons when you ask. See [What leaves this computer](../privacy/what-leaves-this-computer.md).
 
@@ -246,6 +259,7 @@ All this computer's: none of them sync.
 |---|---|---|
 | **Use a Telegram bot** | Off | Settings → Remote clients → Telegram |
 | **Use a Discord bot** | Off | Settings → Remote clients → Discord |
+| **Send Claude's thinking** | Off | Settings → Remote clients → Telegram or Discord |
 | **Send the images Claude makes** | Off | Settings → Remote clients → Telegram or Discord |
 | **Send the images Claude reads** | Off | Settings → Remote clients → Telegram or Discord |
 | **Hold an image or file sent on its own** | On | Settings → Remote clients → Telegram or Discord |

@@ -77,6 +77,14 @@ public sealed record RemoteTurnFinished(RemoteTab Tab, TimeSpan? Took, string? T
     public int ImagesLeftOut { get; init; }
 }
 
+/// <summary>
+/// A tab's agent finished a block of thinking in a turn still going: its own, not a subagent's. Raised only while a
+/// client that's on sends thinking (<see cref="IRemoteDesk.SendsThinking"/>), so nothing is told to nobody.
+/// </summary>
+/// <param name="Text">The thinking, as the agent wrote it.</param>
+/// <param name="Took">How long it thought, when it's known.</param>
+public sealed record RemoteThinking(RemoteTab Tab, string Text, TimeSpan? Took) : RemoteEvent;
+
 /// <summary>A tab's agent stopped with an error, or couldn't start, or needs a sign-in.</summary>
 public sealed record RemoteTabFailed(RemoteTab Tab, string Message, bool NeedsSignIn = false) : RemoteEvent;
 

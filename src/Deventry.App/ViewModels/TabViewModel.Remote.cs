@@ -492,6 +492,9 @@ public sealed partial class TabViewModel
         });
     }
 
+    /// <summary>A block of the agent's thinking is done: the clients that send thinking hear of it (DESIGN.md §18, "Remote clients", "Thinking").</summary>
+    private void TellRemoteThinking(string text, TimeSpan? took) => Remote.OnThinking(this, text, took);
+
     // ---- The images a turn made (DESIGN.md §18, "Remote clients", "Images") ---------------------------------------
 
     /// <summary>How long a turn's end waits for the files its reply names to be looked for, before the clients hear of it without them.</summary>

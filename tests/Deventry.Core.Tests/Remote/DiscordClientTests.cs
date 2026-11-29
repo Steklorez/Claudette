@@ -444,6 +444,19 @@ public sealed class DiscordClientTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Thinking_goes_silently_as_its_done_in_Discords_Markdown()
+    {
+        _desk.SendThinking.Add(DiscordClient.ClientKind);
+        await StartAsync();
+
+        _desk.Raise(new RemoteThinking(_desk.Tabs[0], "The rope is **too short**.", TimeSpan.FromSeconds(75)) { Notice = RemoteNotice.Sound });
+
+        var sent = await NextSentAsync(1);
+        Assert.Equal("**Grappling hook** · Game (main)\n*Thought for 1m 15s*\n\nThe rope is **too short**.", Text(sent));
+        Assert.True(Silent(sent));
+    }
+
+    [Fact]
     public async Task A_turns_images_follow_its_message_in_one_message_replying_to_it_silently()
     {
         _desk.SendImages.Add(DiscordClient.ClientKind);

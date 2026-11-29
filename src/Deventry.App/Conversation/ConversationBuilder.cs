@@ -195,6 +195,13 @@ public sealed class ConversationBuilder
     /// <summary>Show messages Deventry skipped as rows with their JSON: protocol logging is on (DESIGN.md §16).</summary>
     public bool ShowUnsupportedMessages { get; set; }
 
+    /// <summary>
+    /// Called as a block of the agent's own thinking is done, with its text and how long it took when that's known: live,
+    /// not from a transcript, and not a subagent's. The tab tells the remote clients (DESIGN.md §18, "Remote clients",
+    /// "Thinking").
+    /// </summary>
+    public Action<string, TimeSpan?>? ThinkingDone { get; set; }
+
     /// <summary>Opens an MCP server's link in the browser, for its requests that ask the user to finish something there.</summary>
     public Func<string, Task>? OpenUrl { get; set; }
 
@@ -713,7 +720,12 @@ public sealed class ConversationBuilder
                     {
                         _blocks.AppendThinking(thinking.Thinking);
                     }
-                    _blocks.CloseThinking();
+                    var thought = _blocks.CloseThinking();
+                    // The whole block, as the message has it: a model that keeps its thinking to itself sends it empty.
+                    if (_parent is null && !IsReplaying && thinking.Thinking.Trim() is { Length: > 0 } done)
+                    {
+                        ThinkingDone?.Invoke(done, thought?.Duration);
+                    }
                     break;
 
                 case TextBlock text:

@@ -111,6 +111,13 @@
       </c:SettingRow>
     </c:SettingsSection>
 
+    <!-- Thinking: each block of the agent's thinking as it's done (DESIGN.md §18, "Remote clients", "Thinking") -->
+    <c:SettingsSection Key="{Binding ThinkingSectionKey}">
+      <c:SettingRow Key="{Binding ThinkingKey}">
+        <ToggleSwitch IsChecked="{Binding SendsThinking}" AutomationProperties.Name="{Binding ThinkingTitle}" />
+      </c:SettingRow>
+    </c:SettingsSection>
+
     <!-- Images: the switch, under what sending them means, since they leave for a service Deventry doesn't control -->
     <c:SettingsSection Key="{Binding ImagesSectionKey}">
       <c:SettingRow Key="{Binding ImagesKey}" IsStacked="True">

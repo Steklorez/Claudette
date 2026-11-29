@@ -526,6 +526,96 @@ public class RemoteClientsTests
         Assert.Empty(remote.Client.Of<RemoteTurnFinished>()[0].Images);
     }
 
+    // ---- Thinking (DESIGN.md §18, "Remote clients", "Thinking") ------------------------------------------------------
+
+    [Fact]
+    public async Task The_agents_thinking_reaches_a_client_that_sends_it_as_each_block_is_done()
+    {
+        await using var remote = await StartAsync(s => s.RemoteClients.SetSendThinking("telegram", true));
+        Assert.True(remote.Desk.SendsThinking("telegram"));
+        var h = remote.H;
+        h.Transport.Emit(Wire.Init());
+
+        h.Transport.Emit(Wire.ThinkingDelta(null, "The rope is "));
+        await TabTestHarness.Eventually(() => remote.Tab.Items.OfType<ThinkingItem>().Any(), "the thinking streaming");
+        h.Time.Advance(TimeSpan.FromSeconds(12));
+        h.Transport.Emit(Wire.ThinkingDelta(null, "too short."));
+        await TabTestHarness.Eventually(() => remote.Tab.Items.OfType<ThinkingItem>().Single().Text == "The rope is too short.", "the rest of it");
+        // Still streaming: it goes once it's done.
+        Assert.Empty(remote.Client.Of<RemoteThinking>());
+        h.Transport.Emit(Wire.Thinking(null, "The rope is too short."));
+
+        await TabTestHarness.Eventually(() => remote.Client.Of<RemoteThinking>().Count == 1, "the thinking");
+        var thinking = remote.Client.Of<RemoteThinking>()[0];
+        Assert.Equal((remote.Tab.Id, "The rope is too short.", TimeSpan.FromSeconds(12)), (thinking.Tab.Id, thinking.Text, thinking.Took));
+        Assert.Equal(RemoteNotice.Sound, thinking.Notice);
+    }
+
+    [Fact]
+    public async Task A_subagents_thinking_and_thinking_with_nothing_written_stay_at_the_desk()
+    {
+        await using var remote = await StartAsync(s => s.RemoteClients.SetSendThinking("telegram", true));
+        var h = remote.H;
+        h.Transport.Emit(Wire.Init());
+        h.Transport.Emit(Wire.Agent("a1", "Measure the rope", "Measure it."));
+        h.Transport.Emit(Wire.Thinking("a1", "The subagent's own thinking."));
+        // A model that keeps its thinking to itself sends the block empty.
+        h.Transport.Emit(Wire.Thinking(null, ""));
+        h.Transport.Emit(Wire.Thinking(null, "Then the tab's."));
+
+        await TabTestHarness.Eventually(() => remote.Client.Of<RemoteThinking>().Count == 1, "the tab's thinking");
+        Assert.Equal("Then the tab's.", remote.Client.Of<RemoteThinking>()[0].Text);
+    }
+
+    [Fact]
+    public async Task No_thinking_is_told_while_no_client_sends_it_or_the_messages_say_just_what_happened()
+    {
+        await using var remote = await StartAsync(s =>
+        {
+            s.RemoteClients.SetSendThinking("telegram", true);
+            s.RemoteClients.Detail = RemoteDetail.JustWhatHappened;
+        });
+        Assert.False(remote.Desk.SendsThinking("telegram"));
+        var h = remote.H;
+        h.Transport.Emit(Wire.Init());
+
+        h.Transport.Emit(Wire.Thinking(null, "Hmm."));
+        h.Transport.Emit(new JsonObject { ["type"] = "result", ["subtype"] = "success", ["is_error"] = false, ["result"] = "Done.", ["session_id"] = "s1" }.ToJsonString());
+
+        await TabTestHarness.Eventually(() => remote.Client.Of<RemoteTurnFinished>().Count == 1, "the turn's end");
+        Assert.Empty(remote.Client.Of<RemoteThinking>());
+    }
+
+    [Fact]
+    public async Task A_restored_tabs_thinking_isnt_told_again()
+    {
+        await using var h = new TabTestHarness(settings =>
+        {
+            settings.RemoteClients.SetEnabled("telegram", true);
+            settings.RemoteClients.SetSendThinking("telegram", true);
+        });
+        var client = new FakeRemoteClient();
+        h.Services.RemoteClients.Credentials = new FakeCredentialStore { Secrets = { [h.Services.RemoteClients.CredentialKeyOf("telegram")] = "123456789:token" } };
+        h.Services.RemoteClients.ClientFactory = (_, _, _) => client;
+        // The client is listening before the transcript is read.
+        h.OnUiThread(() => h.Services.RemoteClients.Start(h.Shell));
+        await TabTestHarness.Eventually(() => client.Desk is not null && h.Services.RemoteClients.IsActive, "the client to start");
+        h.WriteTranscript("s1",
+            """{"type":"user","uuid":"u1","sessionId":"s1","message":{"role":"user","content":"go"}}""",
+            """{"type":"assistant","uuid":"a1","parentUuid":"u1","sessionId":"s1","message":{"role":"assistant","content":[{"type":"thinking","thinking":"Hmm."},{"type":"text","text":"ok"}]}}""");
+        h.Services.State.Tabs = [new TabState { Folder = h.WorkFolder, IsPinned = true, SessionId = "s1" }];
+        h.Shell.Restore(null);
+        h.Start();
+        var tab = h.Shell.AllTabs.Single();
+        await TabTestHarness.Eventually(() => tab.Status == TabStatus.Idle && tab.IsSettled, "the restored tab");
+
+        h.Transport.Emit(Wire.Text(null, "Carrying on."));
+
+        await TabTestHarness.Eventually(() => InlineDispatcher.Read(() => tab.Items.OfType<AssistantTextItem>().Count()) == 2, "the new reply");
+        Assert.Single(InlineDispatcher.Read(() => tab.Items.OfType<ThinkingItem>().ToList()));
+        Assert.Empty(client.Of<RemoteThinking>());
+    }
+
     [Fact]
     public async Task Claude_Code_stopping_reaches_the_client_with_why()
     {

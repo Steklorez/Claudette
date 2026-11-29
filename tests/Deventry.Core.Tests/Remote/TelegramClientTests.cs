@@ -635,6 +635,57 @@ public sealed class TelegramClientTests : IAsyncLifetime
         Assert.Equal(["Whole reply", "Changed files"], FakeTelegram.Buttons(sent).Select(b => b.Text));
     }
 
+    [Fact]
+    public async Task Thinking_goes_silently_as_its_done_with_how_long_it_took()
+    {
+        _desk.SendThinking.Add(TelegramClient.ClientKind);
+        await StartAsync();
+
+        _desk.Raise(new RemoteThinking(_desk.Tabs[0], "The rope is **too short**.", TimeSpan.FromSeconds(12)) { Notice = RemoteNotice.Sound });
+
+        var sent = await NextSentAsync(1);
+        Assert.Equal("<b>Grappling hook</b> · Game (main)\n<i>Thought for 12s</i>\n\nThe rope is <b>too short</b>.", Text(sent));
+        Assert.True((bool)sent["disable_notification"]!);
+        Assert.Null(sent["reply_markup"]);
+    }
+
+    [Fact]
+    public async Task Thinking_longer_than_a_message_comes_as_a_Markdown_file()
+    {
+        _desk.SendThinking.Add(TelegramClient.ClientKind);
+        await StartAsync();
+        var thinking = string.Join("\n", Enumerable.Repeat("A long line of thinking.", 400));
+
+        _desk.Raise(new RemoteThinking(_desk.Tabs[0], thinking, null) { Notice = RemoteNotice.Silent });
+
+        await Waiting.UntilAsync(() => _telegram.Of("sendDocument").Count == 1, "the file");
+        var file = _telegram.Of("sendDocument").Single();
+        Assert.Equal("Grappling hook thinking.md", (string)file["document"]!);
+        Assert.Equal(thinking, (string)file["content"]!);
+        Assert.Equal("<b>Grappling hook</b> · Game (main)\n<i>Thought</i>", (string)file["caption"]!);
+        Assert.Empty(_telegram.Sent);
+    }
+
+    [Theory]
+    [InlineData(false, RemoteDetail.Everything, RemoteNotice.Sound)]
+    [InlineData(true, RemoteDetail.JustWhatHappened, RemoteNotice.Sound)]
+    [InlineData(true, RemoteDetail.Everything, RemoteNotice.None)]
+    public async Task Thinking_goes_only_when_the_client_sends_it_and_the_turns_message_would_go(bool sendThinking, RemoteDetail detail, RemoteNotice notice)
+    {
+        if (sendThinking)
+        {
+            _desk.SendThinking.Add(TelegramClient.ClientKind);
+        }
+        _desk.Detail = detail;
+        await StartAsync();
+
+        _desk.Raise(new RemoteThinking(_desk.Tabs[0], "Hmm.", null) { Notice = notice });
+
+        await _client.WhenIdleAsync().WaitAsync(Waiting.Timeout, TestContext.Current.CancellationToken);
+        Assert.Empty(_telegram.Sent);
+        Assert.Empty(_telegram.Of("sendDocument"));
+    }
+
     private static RemoteImage Image(string name, int width = 800, int height = 600) => new(name, "image/png", [1, 2, 3], width, height);
 
     private RemoteTurnFinished TurnWithImages(params RemoteImage[] images) =>

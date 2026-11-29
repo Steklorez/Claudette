@@ -84,6 +84,10 @@ public static class RemoteMessages
         };
     }
 
+    /// <summary>What a block of thinking says over it, as its row in the conversation does: "Thought for 12s", or "Thought".</summary>
+    public static string Thought(TimeSpan? took) =>
+        took is { TotalSeconds: >= 1 } time ? $"Thought for {Formats.Elapsed(time)}" : "Thought";
+
     // ---- Attachments from a client (DESIGN.md §18, "Attachments from a client") --------------------------------------
 
     /// <summary>What a message held for the next one carries: *1 image*, *3 files*, *2 images and a file*.</summary>

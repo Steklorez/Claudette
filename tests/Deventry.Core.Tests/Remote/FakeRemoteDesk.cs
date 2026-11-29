@@ -28,6 +28,11 @@ internal sealed class FakeRemoteDesk : IRemoteDesk
 
     public bool SendsReadImages(string kind) => SendReadImages.Contains(kind) && Detail == RemoteDetail.Everything;
 
+    /// <summary>The kinds of client that send the agent's thinking.</summary>
+    public HashSet<string> SendThinking { get; } = [];
+
+    public bool SendsThinking(string kind) => SendThinking.Contains(kind) && Detail == RemoteDetail.Everything;
+
     public List<RemoteTab> Tabs { get; set; } = [];
 
     public RemoteReply? LastReply { get; set; }

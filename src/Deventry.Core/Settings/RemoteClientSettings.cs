@@ -50,6 +50,19 @@ public sealed class RemoteClientSettings
         client.SendReadImages = on;
     }
 
+    /// <summary>The client of <paramref name="kind"/> sends the agent's thinking as each block is done: off unless turned on.</summary>
+    public bool SendsThinking(string kind) => Clients.TryGetValue(kind, out var client) && client.SendThinking;
+
+    /// <summary>Turns sending the agent's thinking on or off for the client of <paramref name="kind"/>.</summary>
+    public void SetSendThinking(string kind, bool on)
+    {
+        if (!Clients.TryGetValue(kind, out var client))
+        {
+            Clients[kind] = client = new RemoteClientTypeSettings();
+        }
+        client.SendThinking = on;
+    }
+
     /// <summary>
     /// The client of <paramref name="kind"/> holds an image or file sent with no words for the next message: on unless
     /// turned off.
@@ -123,6 +136,11 @@ public sealed class RemoteClientTypeSettings
     /// Off by default.
     /// </summary>
     public bool SendReadImages { get; set; }
+
+    /// <summary>
+    /// <b>Send Claude's thinking</b>: each block of the agent's thinking in a turn, as it's done, silently. Off by default.
+    /// </summary>
+    public bool SendThinking { get; set; }
 
     /// <summary>
     /// <b>Hold an image or file sent on its own</b>: for the message after it, up to ten minutes. On by default.

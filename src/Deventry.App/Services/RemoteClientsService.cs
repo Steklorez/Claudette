@@ -548,6 +548,18 @@ public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// A block of the agent's thinking is done, in a turn still going: told only while a client that's on sends thinking,
+    /// with the turn's notice, since it goes where the turn's message would.
+    /// </summary>
+    internal void OnThinking(TabViewModel tab, string text, TimeSpan? took)
+    {
+        if (IsActive && WantsThinking && !tab.KeepsFromRemoteClients)
+        {
+            Raise(new RemoteThinking(tab.ToRemote(ProjectOf(tab), withPrompt: false), text, took) { Notice = NoticeFor(Settings.TurnFinished) });
+        }
+    }
+
     /// <param name="images">The images the turn made, when <see cref="WantsImages"/>; <paramref name="leftOut"/> more are in its Media window.</param>
     internal void OnTurnFinished(TabViewModel tab, TimeSpan? took, string? tasks, string? reply, IReadOnlyList<RemoteFileChange> files,
         IReadOnlyList<RemoteImage>? images = null, int leftOut = 0)
@@ -623,7 +635,12 @@ public sealed class RemoteClientsService : IRemoteDesk, IAsyncDisposable
 
     public bool SendsReadImages(string kind) => Settings.SendsReadImages(kind) && Settings.Detail == RemoteDetail.Everything;
 
+    public bool SendsThinking(string kind) => Settings.SendsThinking(kind) && Settings.Detail == RemoteDetail.Everything;
+
     public bool HoldsAttachments(string kind) => Settings.HoldsAttachments(kind);
+
+    /// <summary>A client that's on sends the agent's thinking: the tabs tell the desk of each block as it's done.</summary>
+    internal bool WantsThinking => _clients.Keys.Any(SendsThinking);
 
     /// <summary>
     /// A client that's on sends the images a turn made, or those Claude read: the tabs find them and read them, which

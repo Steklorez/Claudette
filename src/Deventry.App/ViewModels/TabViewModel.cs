@@ -136,6 +136,7 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
             FoldChains = state.Overrides.FoldChains ?? services.Settings.Appearance.FoldChains,
             ShowUnsupportedMessages = services.Settings.Advanced.LogProtocol,
             ShowAllHookRuns = services.Settings.ClaudeCode.ShowAllHookRuns,
+            ThinkingDone = TellRemoteThinking,
             OpenUrl = services.Platform.OpenUrlAsync,
             OpenUrlAnyway = services.Platform.OpenUrlAnywayAsync,
             Agents = Agents,
