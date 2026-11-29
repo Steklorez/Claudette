@@ -354,6 +354,33 @@ public class SettingsWindowTests
     }
 
     /// <summary>
+    /// About opens over the window in front, in front itself (DESIGN.md §14, "About"): the macOS app menu asks for it over
+    /// the main window while Settings, which that owns, may be in front, and opened over the main window it was out of
+    /// sight behind Settings, with only Esc to close it.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task About_opens_over_the_window_in_front_and_in_front_itself()
+    {
+        await using var h = new TabTestHarness(dispatcher: new AvaloniaUiDispatcher());
+        var main = new Window { Width = 1200, Height = 800 };
+        main.Show();
+        var settings = new Window { Width = 800, Height = 600 };
+        settings.Show(main);
+        UiText.Settle(settings);
+        Assert.True(settings.IsActive);
+
+        _ = AboutWindow.ShowAsync(h.Services, main);
+        UiText.Settle(settings);
+
+        var about = Assert.Single(settings.OwnedWindows.OfType<AboutWindow>());
+        Assert.True(about.IsActive);
+        Assert.Empty(main.OwnedWindows.OfType<AboutWindow>());
+        about.Close();
+        settings.Close();
+        main.Close();
+    }
+
+    /// <summary>
     /// Try the demo, at About's foot (DESIGN.md §11, "Demo mode"), shows only while Ctrl is held, whichever control has
     /// the focus.
     /// </summary>

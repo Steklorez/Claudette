@@ -18,6 +18,8 @@ About Deventry is a window of its own. It says which Deventry you have and where
 - On macOS, **About Deventry** in the app menu.
 - **About Deventry** in the [command palette](../tabs/the-command-palette.md) (`Ctrl/Cmd+Shift+P`).
 
+It opens in front of whichever Deventry window is in front, which waits until you close it with its close button or `Esc`.
+
 ## Deventry
 
 - **The version**, the same as at the foot of the Settings window's sidebar, where a click copies the versions for a bug report ([The version and Help](the-settings-window.md#the-version-and-help)).
