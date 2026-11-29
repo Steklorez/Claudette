@@ -1109,6 +1109,7 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
         OnPropertyChanged(nameof(ShowsStatusGlyph));
         OnPropertyChanged(nameof(ShowsErrorBar));
         OnPropertyChanged(nameof(ShowsStartingShimmer));
+        OnPropertyChanged(nameof(UsesBars));
         foreach (var row in SubagentRows)
         {
             row.ActivityChanged();
