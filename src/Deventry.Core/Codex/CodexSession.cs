@@ -303,7 +303,7 @@ public sealed class CodexSession : IAgentSession
         Effort = level;
     }
 
-    public async Task SetPermissionModeAsync(string mode, CancellationToken cancellationToken = default)
+    public async Task<string> SetPermissionModeAsync(string mode, CancellationToken cancellationToken = default)
     {
         var normalized = CodexModes.Normalize(mode);
         await UpdateSettingsAsync(new JsonObject
@@ -313,6 +313,7 @@ public sealed class CodexSession : IAgentSession
             ["collaborationMode"] = CodexModes.CollaborationMode(normalized, Model ?? ""),
         }, cancellationToken).ConfigureAwait(false);
         _mode = normalized;
+        return normalized;
     }
 
     public Task RenameSessionAsync(string title, CancellationToken cancellationToken = default) =>

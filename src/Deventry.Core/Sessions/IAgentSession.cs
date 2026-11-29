@@ -79,7 +79,8 @@ public interface IAgentSession : IAsyncDisposable
     /// <summary>Sets the effort from the next request. Null returns to the model's default.</summary>
     Task SetEffortAsync(string? level, CancellationToken cancellationToken = default);
 
-    Task SetPermissionModeAsync(string mode, CancellationToken cancellationToken = default);
+    /// <summary>Switches the permission mode. Returns the mode now in effect, which the agent may choose over the one asked for.</summary>
+    Task<string> SetPermissionModeAsync(string mode, CancellationToken cancellationToken = default);
 
     /// <summary>Gives the session a name of its own, which the agent keeps with the conversation.</summary>
     Task RenameSessionAsync(string title, CancellationToken cancellationToken = default);

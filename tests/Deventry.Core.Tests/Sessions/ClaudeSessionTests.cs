@@ -428,6 +428,19 @@ public class ClaudeSessionTests
     }
 
     [Fact]
+    public async Task The_permission_mode_is_the_one_Claude_Codes_answer_names()
+    {
+        await using var session = await StartAsync();
+        // 2.1.332 names the mode now in effect, which can differ from the one asked for.
+        _transport.AutoRespond["set_permission_mode"] = _ => new JsonObject { ["mode"] = "default" };
+
+        var mode = await session.SetPermissionModeAsync("auto", TestContext.Current.CancellationToken);
+
+        Assert.Equal("default", mode);
+        Assert.Equal("default", session.PermissionMode);
+    }
+
+    [Fact]
     public async Task An_error_response_throws()
     {
         await using var session = await StartAsync();

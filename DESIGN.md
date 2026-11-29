@@ -2295,7 +2295,7 @@ The `system/init` message that follows gives `session_id`, `model`, `permissionM
 | Hook callbacks | `hooks` in `initialize`; incoming `hook_callback`, answered with the hook's output (below) | Behavior yes, wire format no |
 | Change model | `set_model` with `model`. Applied in place, even mid-turn, and the conversation is kept. Claude Code also emits a `user` message containing `<local-command-stdout>Set model to …</local-command-stdout>`, which Deventry shows as a small system note. | Yes |
 | Change effort | `apply_flag_settings` with `settings: { effortLevel }`. Applies from the next request, which carries `output_config.effort`. | Yes |
-| Change permission mode | `set_permission_mode` with `mode`; also reported as a `system/status` message | Yes |
+| Change permission mode | `set_permission_mode` with `mode`; the answer names the mode now in effect (2.1.332), which can differ from the one asked for, and the tab shows that one; also reported as a `system/status` message | Yes |
 | Context window usage | `get_context_usage`. Claude Code calls the API's token-counting endpoint for this, which costs nothing. | Yes |
 | Stop a background task | `stop_task` with `task_id` | Yes |
 | Stop one subagent | `stop_task` with the subagent's task id, in the foreground too ([§18](#agent-map)) | **No** (documented for background tasks) |
@@ -2761,15 +2761,24 @@ The report for 2.1.316 (#107), handled at 2.1.318 for 1.0.0, matched 81 changes 
 - Unchanged for Deventry: with `cancel_queued`, which **Stop** sends, an interrupt's `cancelled` can now list a message Claude Code had read but not yet queued, such as one sent just after a model change, and Deventry takes it back to the composer as it does the others. A `system` subtype Deventry doesn't know, such as the new `session_writes_lost` (a transcript or `~/.claude.json` not saved because the disk was full), is passed over.
 - Not used yet: `credential_expires_at` and `claude auth status`'s `loginExpiresAt` (when a claude.ai sign-in ends, for a warning before it does), `onFailure: "block"` on hook callbacks (so a callback that fails blocks the action, as Deventry's subagent and thread hooks would want), `session_writes_lost`, `pending_elicitation_requests` on the `initialize` response (an MCP server's questions from before a host joined, which can't arise when Deventry starts the process), `read_file`'s `lossy`, and `CLAUDE_CODE_SUBAGENT_EFFORT`.
 
+The report for 2.1.332 (#148) matched 134 changes across twelve releases (2.1.319 to 2.1.332), nearly all docs rewording and fixes for the terminal, Code Mode and the desktop app. What it changed:
+
+- The report's one failure wasn't Claude Code's. `RealProcessTreeTests.Linux_measures_the_CPU_a_busy_process_uses` expected a loop that never sleeps to get a fifth of a core, and the check ran the tests while the rest of the solution was still compiling, so the loop got less, as it had in the 2.1.308 report. The test now checks the measure against the CPU time the kernel counted for the loop between the two samples, however busy the machine is, and the check builds before it tests, as CI does.
+- `set_permission_mode`'s answer names the mode now in effect (`{ mode }`), which the Agent SDK says can differ from the one asked for and is the one to record. The tab shows that mode. A refusal carries an `error_code`, such as `auto_mode_model` or `bypass_not_launched`. And from 2.1.323, `--permission-mode auto` where auto mode is unavailable starts the session in Manual, as Deventry already expected ([Starting mode](#starting-mode)).
+- Three new startup failures keep Claude Code's own text, as none can come from how Deventry starts `claude`. `managed_settings_not_delivered` and `initialize_fields_not_delivered` come only with `--managed-settings-in-initialize` or `--initialize-fields`. `sideload_flags_disabled` (managed settings' `disableSideloadFlags`) comes only when the launch names plugins, agents or MCP servers of its own.
+- In the recorded scenarios (`07`–`13`, in `2.1.332/`), `system/init` adds `sandbox_enabled` and `served_by_anthropic`, and `result` adds `begun_message_ids`, the API message ids of the turn's model calls. The `initialize` response adds `hooks_when_unanswered_kept`, `other_hook_ask_outranks_host` and `sandbox_enabled`, and `system/init` nine capabilities. The Agent SDK's types list none of these fields; Diagnostics knows the top-level ones. After `/clear`, Claude Code now sends a `background_tasks_changed` with an empty list, a `system` subtype Deventry passes over. Nothing else changed, and the real-CLI tests pass against 2.1.332 and 2.1.301.
+- Unchanged for Deventry: `SetGoal` takes `ProposeGoal`'s place among the built-in tools, and messages from other sessions that Claude Code holds back get an **Always deliver** choice in the terminal's dialog. A `claude -p` session can't show that dialog, so a tab sees a held message only once a mode or settings change lets it through, as before. Skills from MCP servers (`server:skill`, new in 2.1.332) aren't supported in `claude -p`, which tabs are.
+- Not used yet: `background_tasks_changed` (the whole set of background tasks after each change, which the running tasks could take in place of pairing `task_started` with `task_notification`), `permissions.denyInsteadOfPrompting` (a setting that denies what would otherwise ask, so a tab with it set would get no prompts), `invalid_config_file` on a `config_file_invalid` result (the file's path and its backup's, for the tab to name), `reload_plugins`' `refuse_if_busy`, and `mcp_call`'s `soft_error_result` and `check_permissions`.
+
 ### Tested versions
 
 - Deventry records two versions:
   - `ClaudeLocator.MinimumVersion` (`minimum` in `compat/surface.yaml`): the hard floor from [§12](#applying-it).
   - `ClaudeLocator.LastTestedVersion` (`lastTested`): updated each time a compatibility report is handled.
-- A version newer than the last tested one is allowed. Settings → Claude Code shows a quiet note, *"Newer than the last tested version (2.1.318)"*, and nothing more intrusive.
+- A version newer than the last tested one is allowed. Settings → Claude Code shows a quiet note, *"Newer than the last tested version (2.1.332)"*, and nothing more intrusive.
 - A version older than the last tested one, but not older than the minimum, is supported too, with a nudge to update and nothing that blocks:
-  - Settings → Claude Code adds *"Older than the last tested version (2.1.318); updating is recommended"*.
-  - When the update badge offers a newer version ([§12](#applying-it)), its dialog adds *"Deventry was last tested with 2.1.318."*
+  - Settings → Claude Code adds *"Older than the last tested version (2.1.332); updating is recommended"*.
+  - When the update badge offers a newer version ([§12](#applying-it)), its dialog adds *"Deventry was last tested with 2.1.332."*
   - Only the minimum is required. It goes up only when Deventry starts relying on something a newer version adds, not with each compatibility report.
 
 ### Staying tolerant at runtime

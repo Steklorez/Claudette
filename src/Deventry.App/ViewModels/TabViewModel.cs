@@ -788,8 +788,7 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
         }
         try
         {
-            await _session.SetPermissionModeAsync(mode);
-            PermissionMode = mode;
+            PermissionMode = await _session.SetPermissionModeAsync(mode);
         }
         catch (Exception ex)
         {
@@ -808,8 +807,7 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
     {
         try
         {
-            await session.SetPermissionModeAsync(mode);
-            PermissionMode = mode;
+            PermissionMode = await session.SetPermissionModeAsync(mode);
         }
         catch (Exception)
         {
@@ -2811,13 +2809,11 @@ public sealed partial class TabViewModel : ViewModelBase, IShellTab, IAsyncDispo
                 {
                     // Codex's modes, and its default from Settings → Agents → Codex (DESIGN.md §18, "Modes").
                     var codexMode = Core.Codex.CodexModes.Normalize(State.Overrides.PermissionMode ?? _services.Settings.Codex.DefaultMode);
-                    await _session.SetPermissionModeAsync(codexMode);
-                    PermissionMode = codexMode;
+                    PermissionMode = await _session.SetPermissionModeAsync(codexMode);
                 }
                 else if ((State.Overrides.PermissionMode ?? _services.Settings.NewTabs.DefaultPermissionMode) is { } mode)
                 {
-                    await _session.SetPermissionModeAsync(mode);
-                    PermissionMode = mode;
+                    PermissionMode = await _session.SetPermissionModeAsync(mode);
                 }
                 else if (_startingMode?.LaunchMode is { } launchMode && IsAutoModeAvailable)
                 {
